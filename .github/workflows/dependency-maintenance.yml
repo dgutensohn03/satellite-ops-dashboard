@@ -1,0 +1,54 @@
+name: Dependency remediation candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dependency-maintenance.yml'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate compatible security update candidate
+        working-directory: ${{ matrix.package }}
+        run: |
+          npm audit --json > audit-before.json || true
+          npm audit fix --package-lock-only --ignore-scripts --no-force || true
+          npm audit --json > audit-after.json || true
+          node -e 'const fs=require("fs");for(const n of ["before","after"]){const a=JSON.parse(fs.readFileSync("audit-"+n+".json","utf8"));console.log(n,JSON.stringify(a.metadata?.vulnerabilities||a.error));for(const [k,v] of Object.entries(a.vulnerabilities||{}))console.log(k,v.severity,v.range)}'
+          git diff --stat -- package.json package-lock.json
+          node -e 'const fs=require("fs"),cp=require("child_process");for(const p of ["package.json","package-lock.json"]){const before=JSON.parse(cp.execFileSync("git",["show","HEAD:${{ matrix.package }}/"+p],{encoding:"utf8"}));const after=JSON.parse(fs.readFileSync(p,"utf8"));if(p==="package.json"){console.log("CANDIDATE_MANIFEST "+JSON.stringify(after));continue}const changes={};for(const k of new Set([...Object.keys(before.packages),...Object.keys(after.packages)])){if(JSON.stringify(before.packages[k])!==JSON.stringify(after.packages[k]))changes[k]=after.packages[k]??null}for(const [key,value] of Object.entries(changes))console.log("CANDIDATE_LOCK_ENTRY "+JSON.stringify({key,value}));}'
+      - name: Install candidate lockfile
+        working-directory: ${{ matrix.package }}
+        run: npm ci
+      - name: Build candidate
+        working-directory: ${{ matrix.package }}
+        run: npm run build
+      - name: API tests
+        if: matrix.package == 'api'
+        working-directory: api
+        run: npm test
+      - name: Frontend tests
+        if: matrix.package == 'web'
+        working-directory: web
+        run: npm test -- --run
+      - name: Retain candidate and security report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-candidate-${{ matrix.package }}
+          path: |
+            ${{ matrix.package }}/package.json
+            ${{ matrix.package }}/package-lock.json
+            ${{ matrix.package }}/audit-before.json
+            ${{ matrix.package }}/audit-after.json

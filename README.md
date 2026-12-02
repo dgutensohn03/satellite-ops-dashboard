@@ -108,3 +108,6 @@ Dependency audit reports are retained by CI for review. Audit findings do not ye
 
 ## Orbital visualization
 The on-demand orbital view includes a local SVG equirectangular coordinate grid and synchronized satellite selection, with keyboard-accessible list controls and a detailed position/epoch panel. It shows sub-satellite points only; no basemap, live tracking, ground track, or future orbital path is implied. The visualization requires no external tile server. Responsive navigation uses actual section links. Projection tests cover center, boundaries and invalid input.
+
+## Browser and dependency gates
+The container job now runs Chromium desktop/tablet and WebKit phone workflows through the built nginx frontend. Controlled API fixtures cover selection, missing estimates, failed HTTP requests, invalid responses, empty results and recovery without contacting the orbital provider. Screenshots and results are retained in Actions. The separate read-only dependency-maintenance workflow generates compatible candidate lockfiles with npm audit fix (no forced breaking changes), reports remaining findings and builds/tests each candidate. Candidate changes require review before merging; no automatic commits or public deployment occur.
