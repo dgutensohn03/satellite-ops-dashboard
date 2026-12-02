@@ -1,75 +1,93 @@
-# React + TypeScript + Vite
+# Satellite Ops Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Explore satellite operations through a typed frontend and an experimental orbital-data API.**
 
-Currently, two official plugins are available:
+An independent engineering prototype combining a React operations dashboard, simulated telemetry and a separate Fastify service that retrieves public orbital elements and computes estimated positions.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+[Engineering case study](docs/CASE_STUDY.md) · [Architecture](docs/ARCHITECTURE.md) · [Developer portfolio](https://dgutensohn03.github.io/dg-portfolio/) · [Build checks](https://github.com/dgutensohn03/satellite-ops-dashboard/actions)
 
-## React Compiler
+## Project at a glance
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Area | Implementation |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, TanStack Query |
+| Current dashboard | Three fictional satellites, status counts, cards and sample telemetry chart |
+| Backend | Fastify, TypeScript, satellite.js |
+| Data | Fixed fictional frontend fixtures; separate public CelesTrak TLE requests in API |
+| Delivery | Local development; no verified public deployment |
 
-## Expanding the ESLint configuration
+## Architecture
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```mermaid
+flowchart TD
+  F[Mock satellite and telemetry fixtures] --> Q[TanStack Query]
+  Q --> U[React dashboard and charts]
+  T[CelesTrak public TLE endpoint] --> A[Fastify fleet service]
+  A --> P[satellite.js propagation]
+  P --> R[GET /api/satellites]
+  R -. future integration .-> Q
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The frontend is **not yet connected to the orbital API**. Its status, battery, signal and contact values are fictional examples. The backend calculates estimated geodetic positions from orbital elements, not spacecraft sensor readings. An available position does not establish spacecraft health or communications status.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## API reference
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| GET endpoint | Purpose |
+| --- | --- |
+| / | API name, status and version |
+| /api/satellites | Configured fleet, estimated positions or unavailable result |
+| /test-celestrak | Diagnostic request to public ISS TLE endpoint |
+| /test-position | Diagnostic orbital propagation for ISS |
 
+The CelesTrak request has a 15-second timeout. Fleet failures are handled per satellite. Estimated position includes latitude/longitude in degrees, altitude in km and speed in km/s. UI fixture units must be reconciled before integration.
+
+## Run locally
+
+Use Node.js 22 or newer (check the dependency engine requirements).
+
+```sh
+cd api
+npm ci
+npm run dev
 ```
+
+In another terminal:
+
+```sh
+cd web
+npm ci
+npm run dev
+```
+
+Open the Vite URL shown in the terminal. The API defaults to port 4000. It currently binds to all interfaces and permits broad CORS; run only in a trusted local environment, not as a public service.
+
+## Verification
+
+```sh
+cd api
+npm ci
+npm run build
+cd ../web
+npm ci
+npm run build
+```
+
+The build workflow checks both packages using their lockfiles. See Actions for results. Automated behavioral tests, browser checks and public hosting are future work.
+
+## Repository map
+
+| Path | Responsibility |
+| --- | --- |
+| api/src/index.ts, routes/ | HTTP service and routing |
+| api/src/config/ | Configured fleet |
+| api/src/services/ | TLE fetch, orbital propagation and failure isolation |
+| web/src/pages/Dashboard.tsx | Dashboard composition |
+| web/src/features/satellites/ | Typed fixtures, query hook and satellite cards |
+| web/src/features/telemetry/ | Sample time series, query hook and chart |
+| web/src/components/layout/ | Application shell |
+
+## Scope and roadmap
+
+Next milestones: unify frontend and API contracts, distinguish simulated telemetry from estimated orbital positions, introduce timestamps and freshness, cache upstream requests responsibly, add tests, handle unavailable results in the UI and establish a static recruiter demo. Map dependencies alone do not establish an implemented map feature.
+
+This prototype is not a flight-control, spacecraft tracking assurance or operational decision system. No actual mission telemetry is collected.
