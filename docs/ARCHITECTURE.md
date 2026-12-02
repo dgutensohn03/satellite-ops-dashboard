@@ -22,3 +22,5 @@ Compose uses two non-root runtime containers. An unprivileged nginx server serve
 The orbital UI projects validated latitude and longitude into a local SVG coordinate grid. A selected NORAD ID synchronizes the plotted point, accessible list and detail view. The visualization does not infer a path or simulate missing coordinates. Basemap and browser testing remain future work.
 
 Browser regression checks exercise the container-served dashboard with deterministic orbital API fixtures at desktop, tablet and phone widths. Production network conditions, physical devices and live CelesTrak accuracy remain outside these checks.
+
+Dependency changes are staged as disposable CI candidates before merge. The API candidate eliminated the reported high-severity package findings; the frontend in-place audit fix failed and is being retried via compatible lockfile regeneration. See [quality review](QUALITY_REVIEW.md).

@@ -23,7 +23,15 @@ jobs:
         working-directory: ${{ matrix.package }}
         run: |
           npm audit --json > audit-before.json || true
-          npm audit fix --package-lock-only --ignore-scripts --no-force || true
+          if [ "${{ matrix.package }}" = web ]; then
+            # The previous in-place audit fix failed inside npm Arborist.
+            # Generate a fresh compatible lock in this disposable checkout instead.
+            cp package-lock.json /tmp/web-original-lock.json
+            rm package-lock.json
+            npm install --package-lock-only --ignore-scripts --no-audit
+          else
+            npm audit fix --package-lock-only --ignore-scripts --no-force
+          fi
           npm audit --json > audit-after.json || true
           node -e 'const fs=require("fs");for(const n of ["before","after"]){const a=JSON.parse(fs.readFileSync("audit-"+n+".json","utf8"));console.log(n,JSON.stringify(a.metadata?.vulnerabilities||a.error));for(const [k,v] of Object.entries(a.vulnerabilities||{}))console.log(k,v.severity,v.range)}'
           git diff --stat -- package.json package-lock.json

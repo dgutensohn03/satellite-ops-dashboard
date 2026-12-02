@@ -111,3 +111,5 @@ The on-demand orbital view includes a local SVG equirectangular coordinate grid 
 
 ## Browser and dependency gates
 The container job now runs Chromium desktop/tablet and WebKit phone workflows through the built nginx frontend. Controlled API fixtures cover selection, missing estimates, failed HTTP requests, invalid responses, empty results and recovery without contacting the orbital provider. Screenshots and results are retained in Actions. The separate read-only dependency-maintenance workflow generates compatible candidate lockfiles with npm audit fix (no forced breaking changes), reports remaining findings and builds/tests each candidate. Candidate changes require review before merging; no automatic commits or public deployment occur.
+
+See [quality review](docs/QUALITY_REVIEW.md) for the tested API lockfile remediation and outstanding frontend dependency work.
