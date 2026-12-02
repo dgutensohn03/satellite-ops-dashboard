@@ -95,3 +95,6 @@ This prototype is not a flight-control, spacecraft tracking assurance or operati
 
 ## Connected orbital view
 Run both local processes and select Fetch orbital estimates. Vite proxies /api to port 4000; a separately hosted API requires VITE_API_BASE_URL at build time and suitable CORS. Positions are calculated estimates with UTC calculation timestamps, not verified observation times. No automatic polling or silent simulation fallback is used. Orbital element age, provider caching and public hosting remain outstanding.
+
+## Orbital element freshness
+The API reports the TLE epoch separately from the position calculation timestamp. Successful element downloads are cached per NORAD ID for five minutes and concurrent requests share an in-flight fetch; positions are recalculated on each fleet request. Failed/invalid downloads are not cached or silently replaced with old values. The bounded process-local cache is not distributed. Element age is descriptive, not a verified orbital accuracy guarantee.

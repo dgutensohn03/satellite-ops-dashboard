@@ -1,4 +1,6 @@
-export async function getTLE(noradId: number) {
+import {createTleCache} from './tleCache.js';
+
+async function fetchTLE(noradId: number) {
   const url =
     `https://celestrak.org/NORAD/elements/gp.php?CATNR=${noradId}&FORMAT=TLE`;
 
@@ -23,3 +25,4 @@ export async function getTLE(noradId: number) {
 
   return tle;
 }
+export const getTLE=createTleCache(fetchTLE);

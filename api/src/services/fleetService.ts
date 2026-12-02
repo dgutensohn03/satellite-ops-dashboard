@@ -1,5 +1,6 @@
 import { fleet } from "../config/fleet.js";
 import { getTLE } from "./celestrak.js";
+import { elementEpoch } from "./tleCache.js";
 import { calculatePosition } from "./propagation.js";
 import type { SatellitePosition } from "./propagation.js";
 
@@ -8,6 +9,7 @@ export interface SatelliteTelemetry {
   noradId: number;
   position: SatellitePosition | null;
   calculatedAt: string | null;
+  elementEpoch: string | null;
   status: "online" | "unavailable";
   error?: string;
 }
@@ -17,6 +19,7 @@ export async function getFleet(loadTLE: typeof getTLE = getTLE, now: Date = new 
     fleet.map(async (satellite) => {
       try {
         const tle = await loadTLE(satellite.noradId);
+        const epoch=elementEpoch(tle,satellite.noradId);
         const position = calculatePosition(tle, now);
 
         return {
@@ -24,6 +27,7 @@ export async function getFleet(loadTLE: typeof getTLE = getTLE, now: Date = new 
           noradId: satellite.noradId,
           position,
           calculatedAt: position ? now.toISOString() : null,
+          elementEpoch: position ? epoch.toISOString() : null,
           status: position ? "online" : "unavailable"
         };
       } catch (error) {
@@ -37,6 +41,7 @@ export async function getFleet(loadTLE: typeof getTLE = getTLE, now: Date = new 
           noradId: satellite.noradId,
           position: null,
           calculatedAt: null,
+          elementEpoch: null,
           status: "unavailable",
           error:
             error instanceof Error

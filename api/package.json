@@ -7,7 +7,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "test": "tsx --test src/services/propagation.test.ts src/services/fleetService.test.ts src/routes/satellites.test.ts"
+    "test": "tsx --test src/services/propagation.test.ts src/services/fleetService.test.ts src/routes/satellites.test.ts src/services/tleCache.test.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",
