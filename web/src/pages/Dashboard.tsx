@@ -41,6 +41,8 @@ return (
 <div
 className="
 flex
+flex-col
+md:flex-row
 min-h-screen
 bg-slate-950
 text-white
@@ -54,13 +56,14 @@ text-white
 <div
 className="
 flex-1
+min-w-0
 "
 >
 
 <Header/>
 
 
-<main className="p-8">
+<main id="overview" className="p-4 sm:p-8 min-w-0">
 
 
 <h1
@@ -73,7 +76,7 @@ mb-8
 Satellite Operations Dashboard
 </h1>
 <OrbitPanel />
-<h2 className="text-xl font-semibold mb-2">Simulated fleet telemetry</h2>
+<h2 id="telemetry" className="text-xl font-semibold mb-2">Simulated fleet telemetry</h2>
 <p className="text-slate-400 text-sm mb-4">Fictional training data; not associated with the public orbital estimates above.</p>
 
 
@@ -104,7 +107,7 @@ title="Warnings"
 value={`${warnings}`}
 />
 
-<TelemetryChart />
+<div className="md:col-span-3 min-w-0"><TelemetryChart /></div>
 </div>
 
 

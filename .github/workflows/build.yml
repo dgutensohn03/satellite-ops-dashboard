@@ -20,7 +20,9 @@ jobs:
       - run: npm ci
         working-directory: ${{ matrix.package }}
       - name: Record dependency audit (nonblocking)
-        run: npm audit --json > dependency-audit.json || true
+        run: |
+          npm audit --json > dependency-audit.json || true
+          node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync("dependency-audit.json","utf8"));for(const [name,v] of Object.entries(a.vulnerabilities||{}))console.log(JSON.stringify({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{title:x.title,url:x.url,range:x.range})}));if(a.error)console.log("Audit unavailable:",a.error.code)'
         working-directory: ${{ matrix.package }}
       - name: Retain dependency audit
         if: always()

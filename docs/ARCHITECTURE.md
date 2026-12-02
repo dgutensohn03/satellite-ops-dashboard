@@ -18,3 +18,5 @@ The dashboard now reads the Fastify fleet endpoint on demand through a typed run
 ## Deployment boundary
 
 Compose uses two non-root runtime containers. An unprivileged nginx server serves the built frontend and proxies the API over the private Compose network. The only host port is loopback 8080. API creation is separated from the listener for injection testing, CORS uses explicit origins, and diagnostic endpoints are removed. Liveness does not represent orbital provider readiness. Public TLS, authentication where required, distributed quotas and operational monitoring remain outside the prototype.
+
+The orbital UI projects validated latitude and longitude into a local SVG coordinate grid. A selected NORAD ID synchronizes the plotted point, accessible list and detail view. The visualization does not infer a path or simulate missing coordinates. Basemap and browser testing remain future work.

@@ -21,13 +21,13 @@ gap-3
 
 <Satellite />
 
-<h1 className="
+<p className="
 font-semibold
 ">
 
 Satellite Command Center
 
-</h1>
+</p>
 
 
 </header>

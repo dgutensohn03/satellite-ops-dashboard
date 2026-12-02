@@ -105,3 +105,6 @@ Run `docker compose up --build -d --wait` from the repository root, then open ht
 The API defaults to `HOST=127.0.0.1`, `PORT=4000`, and an exact `ALLOWED_ORIGINS` list of local Vite origins. Compose uses an internal API listener and an empty cross-origin allowlist. Debug endpoints are removed and public errors omit provider details. No authentication, public TLS termination, distributed rate limiting or production monitoring is configured. Do not expose the local stack as a production service without those controls. Base-image tags are not digest-pinned.
 
 Dependency audit reports are retained by CI for review. Audit findings do not yet block builds; the latest failed API build reported two high-severity findings, which require advisory and dependency-path investigation before public deployment.
+
+## Orbital visualization
+The on-demand orbital view includes a local SVG equirectangular coordinate grid and synchronized satellite selection, with keyboard-accessible list controls and a detailed position/epoch panel. It shows sub-satellite points only; no basemap, live tracking, ground track, or future orbital path is implied. The visualization requires no external tile server. Responsive navigation uses actual section links. Projection tests cover center, boundaries and invalid input.
