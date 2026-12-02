@@ -15,7 +15,8 @@ export async function createApp(config:ServerConfig=readServerConfig(), loadFlee
   return payload;
  });
  app.setErrorHandler((error,request,reply)=>{
-  const code=error.statusCode??500;
+  const status=typeof error==="object"&&error!==null&&"statusCode" in error?error.statusCode:undefined;
+  const code=typeof status==="number"&&Number.isInteger(status)&&status>=400&&status<=599?status:500;
   if(code>=500){request.log.error({err:error},"Request failed");return reply.code(500).send({error:"Internal server error"});}
   return reply.code(code).send({error:"Request rejected"});
  });

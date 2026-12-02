@@ -40,3 +40,12 @@ test("unexpected failures produce generic errors",async()=>{
   const response=await app.inject("/api/satellites");assert.equal(response.statusCode,500);assert.deepEqual(response.json(),{error:"Internal server error"});
  }finally{await app.close()}
 });
+
+test("non-Error exceptions still return generic server errors",async()=>{
+ const app=await createApp(config,async()=>{throw "internal string exception"},false);
+ try{
+  const response=await app.inject("/api/satellites");
+  assert.equal(response.statusCode,500);
+  assert.deepEqual(response.json(),{error:"Internal server error"});
+ }finally{await app.close()}
+});

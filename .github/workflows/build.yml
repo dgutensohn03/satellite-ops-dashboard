@@ -19,6 +19,15 @@ jobs:
           node-version: '22'
       - run: npm ci
         working-directory: ${{ matrix.package }}
+      - name: Record dependency audit (nonblocking)
+        run: npm audit --json > dependency-audit.json || true
+        working-directory: ${{ matrix.package }}
+      - name: Retain dependency audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-${{ matrix.package }}
+          path: ${{ matrix.package }}/dependency-audit.json
       - run: npm run build
         working-directory: ${{ matrix.package }}
       - name: Deterministic orbital and failure-path tests
