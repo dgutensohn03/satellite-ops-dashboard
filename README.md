@@ -67,12 +67,13 @@ Open the Vite URL shown in the terminal. The API defaults to port 4000. It curre
 cd api
 npm ci
 npm run build
+npm test
 cd ../web
 npm ci
 npm run build
 ```
 
-The build workflow checks both packages using their lockfiles. See Actions for results. Automated behavioral tests, browser checks and public hosting are future work.
+The build workflow checks both packages using their lockfiles. See Actions for results. The API also runs network-independent propagation and upstream-failure tests. Frontend behavior, end-to-end browser checks and public hosting remain future work.
 
 ## Repository map
 

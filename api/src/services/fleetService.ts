@@ -11,12 +11,12 @@ export interface SatelliteTelemetry {
   error?: string;
 }
 
-export async function getFleet(): Promise<SatelliteTelemetry[]> {
+export async function getFleet(loadTLE: typeof getTLE = getTLE, now: Date = new Date()): Promise<SatelliteTelemetry[]> {
   return Promise.all(
     fleet.map(async (satellite) => {
       try {
-        const tle = await getTLE(satellite.noradId);
-        const position = calculatePosition(tle);
+        const tle = await loadTLE(satellite.noradId);
+        const position = calculatePosition(tle, now);
 
         return {
           name: satellite.name,

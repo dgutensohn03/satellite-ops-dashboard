@@ -7,19 +7,16 @@ export interface SatellitePosition {
   velocity: number;
 }
 
-export function calculatePosition(tle: string): SatellitePosition | null {
-  const lines = tle.trim().split("\n");
-
-  if (lines.length < 3) {
+export function calculatePosition(tle: string, now: Date = new Date()): SatellitePosition | null {
+  const lines = tle.trim().split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const line1 = lines.find(line => line.startsWith("1 "));
+  const line2 = lines.find(line => line.startsWith("2 "));
+  if (!line1 || !line2 || line1.length < 69 || line2.length < 69 || line1.slice(2, 7) !== line2.slice(2, 7)) {
     throw new Error("Invalid TLE");
   }
-
-  const line1 = lines[1];
-  const line2 = lines[2];
+  if (!Number.isFinite(now.getTime())) throw new Error("Invalid calculation time");
 
   const satrec = satellite.twoline2satrec(line1, line2);
-
-  const now = new Date();
 
   const positionAndVelocity = satellite.propagate(satrec, now);
 
@@ -51,6 +48,7 @@ export function calculatePosition(tle: string): SatellitePosition | null {
     velocityVector.z ** 2
   );
 
+  if (![latitude, longitude, altitude, velocity].every(Number.isFinite)) return null;
   return {
     latitude,
     longitude,
