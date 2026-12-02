@@ -1,0 +1,60 @@
+name: Publish static portfolio demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: satellite-pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Backend dependency and test gate
+        working-directory: api
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm run build
+          npm test
+      - name: Frontend dependency and test gate
+        working-directory: web
+        run: |
+          npm ci
+          npm audit --audit-level=high
+          npm test -- --run
+          npm run build -- --mode portfolio
+      - name: Audit static demo at project subpath
+        run: |
+          mkdir -p /tmp/satellite-pages/satellite-ops-dashboard /tmp/satellite-pages-audit
+          cp -a web/dist/. /tmp/satellite-pages/satellite-ops-dashboard/
+          cp tests/portfolio-audit.mjs /tmp/satellite-pages-audit/
+          cd /tmp/satellite-pages-audit
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory /tmp/satellite-pages > /tmp/satellite-pages.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/satellite-ops-dashboard/ > /dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/satellite-ops-dashboard/ > /dev/null
+          AUDIT_OUTPUT="$GITHUB_WORKSPACE/audit-results" node portfolio-audit.mjs
+      - name: Retain demo evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: satellite-portfolio-audit
+          path: audit-results/
+          if-no-files-found: ignore
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+      - uses: actions/deploy-pages@v4
+        id: deployment

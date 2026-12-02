@@ -2,6 +2,7 @@ import {useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {getOrbitRecords} from "../api/orbitApi";
 import OrbitPlot from "./OrbitPlot";
+import {isPortfolioDemo} from "../api/demoOrbit";
 
 export default function OrbitPanel(){
  const query=useQuery({queryKey:["orbital-fleet"],queryFn:({signal})=>getOrbitRecords(signal),retry:0,enabled:false,staleTime:60000});
@@ -10,13 +11,13 @@ export default function OrbitPanel(){
  const selected=records?.find(r=>r.noradId===selectedId)??records?.find(r=>r.position!==null)??records?.[0];
  return <section id="orbital" aria-label="Orbital position estimates" className="rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-5 mb-8 scroll-mt-4">
   <div className="flex flex-wrap justify-between items-start gap-4">
-   <div><h2 className="text-xl font-semibold">Orbital position estimates</h2><p className="text-slate-400 text-sm mt-2">Calculated from public orbital elements via the local API. Not spacecraft telemetry or verified real-time tracking.</p></div>
-   <button type="button" disabled={query.isFetching} onClick={()=>void query.refetch()} className="rounded-lg bg-sky-700 px-4 py-2 min-h-11 disabled:opacity-50">{query.isFetching?"Fetching…":"Fetch orbital estimates"}</button>
+   <div><h2 className="text-xl font-semibold">Orbital position estimates</h2><p className="text-slate-400 text-sm mt-2">{isPortfolioDemo?"Static portfolio demonstration. All orbital coordinates, catalog IDs and timestamps are fictional fixtures, not observations.":"Calculated from public orbital elements via the local API. Not spacecraft telemetry or verified real-time tracking."}</p></div>
+   <button type="button" disabled={query.isFetching} onClick={()=>void query.refetch()} className="rounded-lg bg-sky-700 px-4 py-2 min-h-11 disabled:opacity-50">{query.isFetching?"Fetching…":isPortfolioDemo?"Load demo orbital estimates":"Fetch orbital estimates"}</button>
   </div>
   <div role="status" className="mt-4 text-sm">{query.isFetching?"Requesting estimates…":query.isError?"Orbital API unavailable. Start the local API and try again. Previous estimates are not displayed.":!query.data?"Request estimates when needed. This view does not poll the upstream provider automatically.":query.data.length===0?"No configured satellites returned.":query.data.filter(r=>r.position!==null).length+" of "+query.data.length+" positions available."}</div>
   {records&&<OrbitPlot records={records} selected={selected?.noradId??null} onSelect={setSelectedId}/>}
   {selected&&<article aria-label="Selected satellite details" className="rounded-xl border border-slate-700 p-4 mt-4 min-w-0" aria-live="polite">
-   <h3 className="font-semibold text-lg">{selected.name}</h3><p className="text-xs text-slate-400">NORAD {selected.noradId}</p>
+   <h3 className="font-semibold text-lg">{selected.name}</h3><p className="text-xs text-slate-400">{isPortfolioDemo?"Demo ID":"NORAD"} {selected.noradId}</p>
    {selected.position&&selected.calculatedAt?<><dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 text-sm">
     <div><dt className="text-slate-400">Latitude</dt><dd>{selected.position.latitude.toFixed(2)}°</dd></div>
     <div><dt className="text-slate-400">Longitude</dt><dd>{selected.position.longitude.toFixed(2)}°</dd></div>

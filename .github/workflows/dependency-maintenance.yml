@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/dependency-maintenance.yml'
+      - 'scripts/prune-web-candidate.cjs'
 permissions:
   contents: read
 jobs:
@@ -18,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Generate compatible security update candidate
         working-directory: ${{ matrix.package }}
         run: |
@@ -26,7 +27,8 @@ jobs:
           if [ "${{ matrix.package }}" = web ]; then
             # The previous in-place audit fix failed inside npm Arborist.
             # Generate a fresh compatible lock in this disposable checkout instead.
-            cp package-lock.json /tmp/web-original-lock.json
+            node --version && npm --version
+            node ../scripts/prune-web-candidate.cjs
             rm package-lock.json
             npm install --package-lock-only --ignore-scripts --no-audit
           else
