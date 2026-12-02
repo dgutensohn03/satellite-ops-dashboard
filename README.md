@@ -116,3 +116,5 @@ See [quality review](docs/QUALITY_REVIEW.md) for the tested API lockfile remedia
 
 ## Static portfolio mode (publication pending)
 Build with `cd web && npm ci && npm run build -- --mode portfolio`. This uses the GitHub Pages project subpath `/satellite-ops-dashboard/` and explicitly fictional orbital snapshots, including an unavailable record. It requires no live API. Local development and Compose continue to use the real on-demand orbital API; the demo is an explicit build mode, not a silent fallback. A manually dispatched Pages workflow requires both package audits to pass the high-severity threshold, tests and static-demo browser checks before publishing. Public deployment is not yet verified.
+
+The frontend dependency candidate removed unused packages and reported zero npm audit findings in [46955943208](https://github.com/dgutensohn03/satellite-ops-dashboard/actions/runs/46955943208). Its tested manifest and lockfile updates have been applied. Final CI and publication checks are required before advertising the static demo.

@@ -10,3 +10,6 @@ The responsive browser and container workflow [46951437398](https://github.com/d
 Audit counts describe affected package records, not proven exploitability. Production exposure, real-device behavior and live orbital-provider accuracy are not certified by these tests. Public hosting remains deferred.
 
 The second web candidate failed again with npm's `edgesOut` resolver error. The next disposable candidate uses Node 24's npm and a minimal manifest retaining imported runtime dependencies and the existing lint/test/build toolchain. Removed libraries are candidates only until the generated lock and tests are verified. The API's committed lockfile audit reported zero vulnerabilities. A separate static portfolio build has been prepared with explicit fictional snapshots and a manual Pages workflow gated by high/critical dependency checks and browser tests.
+
+## Verified candidate and merge
+The pruned web candidate passed [46955943208](https://github.com/dgutensohn03/satellite-ops-dashboard/actions/runs/46955943208). Audit counts fell from 21 to zero. The API remains at zero. The tested candidate manifest and 430 lockfile changes are applied together; Node 22, container and browser verification on the committed candidate remains required. Publication is gated on fresh audits and static-demo browser checks.
