@@ -25,3 +25,7 @@ jobs:
         if: matrix.package == 'api'
         run: npm test
         working-directory: api
+      - name: Frontend API contract tests
+        if: matrix.package == 'web'
+        run: npm test -- --run
+        working-directory: web

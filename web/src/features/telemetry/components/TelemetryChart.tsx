@@ -58,7 +58,7 @@ mb-4
 "
 >
 
-Explorer-01 Telemetry
+Explorer-01 · Simulated Telemetry
 
 </h2>
 

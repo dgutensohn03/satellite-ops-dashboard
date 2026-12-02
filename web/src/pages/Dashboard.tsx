@@ -1,3 +1,4 @@
+import OrbitPanel from "../features/satellites/components/OrbitPanel";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
 
@@ -71,6 +72,9 @@ mb-8
 >
 Satellite Operations Dashboard
 </h1>
+<OrbitPanel />
+<h2 className="text-xl font-semibold mb-2">Simulated fleet telemetry</h2>
+<p className="text-slate-400 text-sm mb-4">Fictional training data; not associated with the public orbital estimates above.</p>
 
 
 

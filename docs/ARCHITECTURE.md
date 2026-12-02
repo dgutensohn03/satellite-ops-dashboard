@@ -11,3 +11,6 @@ The UI uses string IDs and ACTIVE/WARNING/OFFLINE fixture statuses; the API retu
 ## Further work
 
 Use recorded public TLE fixtures in deterministic propagation tests, inject calculation time, add timeout and invalid-response tests, test empty/loading/error UI states, and consider rate-limited caching before enabling automatic refresh. Review CORS and network binding before any shared deployment.
+
+## Local integration increment
+The dashboard now reads the Fastify fleet endpoint on demand through a typed runtime validator. Public orbital position estimates and fictional spacecraft health remain separate. Each successful position has a UTC calculation timestamp, unavailable records carry null position and time, and HTTP failures surface an explicit unavailable state. The development proxy connects the two processes. Element age and provider cache policy remain future work.

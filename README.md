@@ -28,7 +28,7 @@ flowchart TD
   R -. future integration .-> Q
 ```
 
-The frontend is **not yet connected to the orbital API**. Its status, battery, signal and contact values are fictional examples. The backend calculates estimated geodetic positions from orbital elements, not spacecraft sensor readings. An available position does not establish spacecraft health or communications status.
+The dashboard now includes an explicit on-demand orbital API panel, separate from fictional telemetry. Its status, battery, signal and contact values are fictional examples. The backend calculates estimated geodetic positions from orbital elements, not spacecraft sensor readings. An available position does not establish spacecraft health or communications status.
 
 ## API reference
 
@@ -73,7 +73,7 @@ npm ci
 npm run build
 ```
 
-The build workflow checks both packages using their lockfiles. See Actions for results. The API also runs network-independent propagation and upstream-failure tests. Frontend behavior, end-to-end browser checks and public hosting remain future work.
+The build workflow checks both packages using their lockfiles. See Actions for results. The API also runs network-independent propagation and upstream-failure tests. The API route and frontend response contract are tested; end-to-end browser checks and public hosting remain future work.
 
 ## Repository map
 
@@ -92,3 +92,6 @@ The build workflow checks both packages using their lockfiles. See Actions for r
 Next milestones: unify frontend and API contracts, distinguish simulated telemetry from estimated orbital positions, introduce timestamps and freshness, cache upstream requests responsibly, add tests, handle unavailable results in the UI and establish a static recruiter demo. Map dependencies alone do not establish an implemented map feature.
 
 This prototype is not a flight-control, spacecraft tracking assurance or operational decision system. No actual mission telemetry is collected.
+
+## Connected orbital view
+Run both local processes and select Fetch orbital estimates. Vite proxies /api to port 4000; a separately hosted API requires VITE_API_BASE_URL at build time and suitable CORS. Positions are calculated estimates with UTC calculation timestamps, not verified observation times. No automatic polling or silent simulation fallback is used. Orbital element age, provider caching and public hosting remain outstanding.

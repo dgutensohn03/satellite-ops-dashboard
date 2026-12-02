@@ -7,6 +7,7 @@ export interface SatelliteTelemetry {
   name: string;
   noradId: number;
   position: SatellitePosition | null;
+  calculatedAt: string | null;
   status: "online" | "unavailable";
   error?: string;
 }
@@ -22,6 +23,7 @@ export async function getFleet(loadTLE: typeof getTLE = getTLE, now: Date = new 
           name: satellite.name,
           noradId: satellite.noradId,
           position,
+          calculatedAt: position ? now.toISOString() : null,
           status: position ? "online" : "unavailable"
         };
       } catch (error) {
@@ -34,6 +36,7 @@ export async function getFleet(loadTLE: typeof getTLE = getTLE, now: Date = new 
           name: satellite.name,
           noradId: satellite.noradId,
           position: null,
+          calculatedAt: null,
           status: "unavailable",
           error:
             error instanceof Error
