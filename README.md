@@ -25,7 +25,7 @@ flowchart TD
   T[CelesTrak public TLE endpoint] --> A[Fastify fleet service]
   A --> P[satellite.js propagation]
   P --> R[GET /api/satellites]
-  R -. future integration .-> Q
+  R --> Q
 ```
 
 The dashboard now includes an explicit on-demand orbital API panel, separate from fictional telemetry. Its status, battery, signal and contact values are fictional examples. The backend calculates estimated geodetic positions from orbital elements, not spacecraft sensor readings. An available position does not establish spacecraft health or communications status.
@@ -36,10 +36,9 @@ The dashboard now includes an explicit on-demand orbital API panel, separate fro
 | --- | --- |
 | / | API name, status and version |
 | /api/satellites | Configured fleet, estimated positions or unavailable result |
-| /test-celestrak | Diagnostic request to public ISS TLE endpoint |
-| /test-position | Diagnostic orbital propagation for ISS |
+| /healthz | Process liveness, independent of upstream data |
 
-The CelesTrak request has a 15-second timeout. Fleet failures are handled per satellite. Estimated position includes latitude/longitude in degrees, altitude in km and speed in km/s. UI fixture units must be reconciled before integration.
+The CelesTrak request has a 15-second timeout. Fleet failures are handled per satellite. Estimated position includes latitude/longitude in degrees, altitude in km and speed in km/s. Simulated health telemetry and calculated orbital data are displayed separately.
 
 ## Run locally
 
@@ -59,7 +58,7 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal. The API defaults to port 4000. It currently binds to all interfaces and permits broad CORS; run only in a trusted local environment, not as a public service.
+Open the Vite URL shown in the terminal. The API defaults to port 4000. By default it binds to loopback and permits only the configured development origins. The Docker stack publishes only the web port on loopback; the API remains on the internal Compose network.
 
 ## Verification
 
@@ -94,7 +93,13 @@ Next milestones: unify frontend and API contracts, distinguish simulated telemet
 This prototype is not a flight-control, spacecraft tracking assurance or operational decision system. No actual mission telemetry is collected.
 
 ## Connected orbital view
-Run both local processes and select Fetch orbital estimates. Vite proxies /api to port 4000; a separately hosted API requires VITE_API_BASE_URL at build time and suitable CORS. Positions are calculated estimates with UTC calculation timestamps, not verified observation times. No automatic polling or silent simulation fallback is used. Orbital element age, provider caching and public hosting remain outstanding.
+Run both local processes and select Fetch orbital estimates. Vite proxies /api to port 4000; a separately hosted API requires VITE_API_BASE_URL at build time and suitable CORS. Positions are calculated estimates with UTC calculation timestamps, not verified observation times. No automatic polling or silent simulation fallback is used. Orbital element age and provider caching are implemented; public hosting remains outstanding.
 
 ## Orbital element freshness
 The API reports the TLE epoch separately from the position calculation timestamp. Successful element downloads are cached per NORAD ID for five minutes and concurrent requests share an in-flight fetch; positions are recalculated on each fleet request. Failed/invalid downloads are not cached or silently replaced with old values. The bounded process-local cache is not distributed. Element age is descriptive, not a verified orbital accuracy guarantee.
+
+## Containerized local deployment
+
+Run `docker compose up --build -d --wait` from the repository root, then open http://127.0.0.1:8080. The browser uses a same-origin reverse proxy for `/api/`; the API has no published host port. Stop with `docker compose down`. The liveness check does not require CelesTrak connectivity. CI builds both containers and checks the UI shell, proxy liveness and non-root users.
+
+The API defaults to `HOST=127.0.0.1`, `PORT=4000`, and an exact `ALLOWED_ORIGINS` list of local Vite origins. Compose uses an internal API listener and an empty cross-origin allowlist. Debug endpoints are removed and public errors omit provider details. No authentication, public TLS termination, distributed rate limiting or production monitoring is configured. Do not expose the local stack as a production service without those controls. Base-image tags are not digest-pinned.

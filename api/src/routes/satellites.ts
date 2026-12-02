@@ -5,7 +5,8 @@ export function createSatelliteRoutes(loadFleet: () => ReturnType<typeof getFlee
   return async app => {
     app.get("/satellites", async (_request, reply) => {
       reply.header("Cache-Control", "no-store");
-      return loadFleet();
+      const fleet=await loadFleet();
+      return fleet.map(({name,noradId,position,status,calculatedAt,elementEpoch})=>({name,noradId,position,status,calculatedAt,elementEpoch}));
     });
   };
 }

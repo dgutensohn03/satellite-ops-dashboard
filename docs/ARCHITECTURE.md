@@ -13,4 +13,8 @@ The UI uses string IDs and ACTIVE/WARNING/OFFLINE fixture statuses; the API retu
 Use recorded public TLE fixtures in deterministic propagation tests, inject calculation time, add timeout and invalid-response tests, test empty/loading/error UI states, and consider rate-limited caching before enabling automatic refresh. Review CORS and network binding before any shared deployment.
 
 ## Local integration increment
-The dashboard now reads the Fastify fleet endpoint on demand through a typed runtime validator. Public orbital position estimates and fictional spacecraft health remain separate. Each successful position has a UTC calculation timestamp, unavailable records carry null position and time, and HTTP failures surface an explicit unavailable state. The development proxy connects the two processes. Element age and provider cache policy remain future work.
+The dashboard now reads the Fastify fleet endpoint on demand through a typed runtime validator. Public orbital position estimates and fictional spacecraft health remain separate. Each successful position has a UTC calculation timestamp, unavailable records carry null position and time, and HTTP failures surface an explicit unavailable state. The development proxy connects the two processes. Element epoch and a bounded five-minute process-local cache are implemented.
+
+## Deployment boundary
+
+Compose uses two non-root runtime containers. An unprivileged nginx server serves the built frontend and proxies the API over the private Compose network. The only host port is loopback 8080. API creation is separated from the listener for injection testing, CORS uses explicit origins, and diagnostic endpoints are removed. Liveness does not represent orbital provider readiness. Public TLS, authentication where required, distributed quotas and operational monitoring remain outside the prototype.
