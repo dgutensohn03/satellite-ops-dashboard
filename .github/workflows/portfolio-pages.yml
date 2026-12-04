@@ -1,5 +1,12 @@
 name: Publish static portfolio demo
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'api/**'
+      - 'web/**'
+      - 'tests/portfolio-audit.mjs'
+      - '.github/workflows/portfolio-pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
